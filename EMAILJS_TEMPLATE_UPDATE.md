@@ -8,8 +8,8 @@ Follow these steps to show the sender's email and name in incoming emails:
 - Go to https://dashboard.emailjs.com
 - Sign in with your account
 
-### Step 2: Edit Template `template_slxtvgm`
-- Click on **Email Templates** → find `template_slxtvgm`
+### Step 2: Edit Template `template_0g33n48`
+- Click on **Email Templates** → find `template_0g33n48`
 - Click **Edit**
 
 ### Step 3: Set the recipient
@@ -35,6 +35,8 @@ Replace the current body HTML/text with this:
 
 <p><strong>From:</strong> {{from_name}}</p>
 <p><strong>Email:</strong> {{from_email}}</p>
+<p><strong>Company:</strong> {{company}}</p>
+<p><strong>Project type:</strong> {{project_type}}</p>
 
 <hr/>
 
@@ -52,6 +54,8 @@ You have received a new contact message.
 
 From: {{from_name}}
 Email: {{from_email}}
+Company: {{company}}
+Project type: {{project_type}}
 
 ---
 
@@ -88,5 +92,7 @@ The contact form sends these variables:
 - `{{to_email}}` — Enquiry destination (`dreamcatcherstudios19@gmail.com`)
 - `{{from_name}}` — Visitor's name
 - `{{from_email}}` — Visitor's email
+- `{{company}}` — Visitor's brand or company
+- `{{project_type}}` — Selected project type
 - `{{message}}` — Their message
 - `{{reply_to}}` — Same as from_email (for Reply-To header)
