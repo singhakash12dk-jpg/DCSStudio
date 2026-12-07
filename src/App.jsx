@@ -160,7 +160,7 @@ function Hero() {
         style={{ position: "fixed", inset: 0, zIndex: -1, pointerEvents: "none" }}
       >
         <video
-          src="./videos/facade_prob3.mp4"
+          src="./videos/facade_prob3.mp4?v=2"
           poster={`${IMG_BASE}facade.png`}
           muted
           loop
