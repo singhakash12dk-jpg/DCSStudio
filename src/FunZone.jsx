@@ -5,6 +5,7 @@ import { Edges, OrbitControls, useGLTF } from "@react-three/drei";
 import * as THREE from "three";
 import emailjs from "@emailjs/browser";
 import "./funzone.css";
+import "./secretStudioRetro.css";
 
 const EMAILJS_SERVICE_ID = "service_7motm9c";
 const EMAILJS_TEMPLATE_ID = "template_0g33n48";
@@ -13,14 +14,28 @@ const ENQUIRY_RECIPIENT = "dreamcatcherstudios19@gmail.com";
 const BUDDHA_MODEL_URL = `${import.meta.env.BASE_URL}model/Buddha-optimized.glb`;
 
 const VISUALS = [
-  { id: "liquid-flow", title: "Liquid Flow", category: "Abstract", hue: 194 },
-  { id: "geometry-bloom", title: "Geometry Bloom", category: "Abstract", hue: 282 },
-  { id: "grid-reveal", title: "Grid Reveal", category: "Architecture", hue: 35 },
-  { id: "water-caustics", title: "Water Caustics", category: "Nature", hue: 166 },
-  { id: "ember-fire", title: "Ember Fire", category: "Nature", hue: 20 },
-  { id: "neon-sweep", title: "Neon Sweep", category: "Light & Motion", hue: 315 },
-  { id: "mandala-bloom", title: "Mandala Bloom", category: "Indian Art & Culture", hue: 42 },
+  { id: "liquid-flow", title: "Liquid Flow", category: "Abstract", hue: 176 },
+  { id: "geometry-bloom", title: "Geometry Bloom", category: "Abstract", hue: 340 },
+  { id: "grid-reveal", title: "Grid Reveal", category: "Architecture", hue: 67 },
+  { id: "water-caustics", title: "Water Caustics", category: "Nature", hue: 170 },
+  { id: "ember-fire", title: "Ember Fire", category: "Nature", hue: 8 },
+  { id: "neon-sweep", title: "Neon Sweep", category: "Light & Motion", hue: 225 },
+  { id: "mandala-bloom", title: "Mandala Bloom", category: "Indian Art & Culture", hue: 47 },
   { id: "cosmic-drift", title: "Cosmic Drift", category: "Immersive Worlds", hue: 252 },
+  { id: "golden-dreams", title: "Golden Dreams", category: "Projection Themes", hue: 50 },
+  { id: "cosmic-universe", title: "Cosmic Universe", category: "Projection Themes", hue: 225 },
+  { id: "liquid-metal", title: "Liquid Metal", category: "Projection Themes", hue: 187 },
+  { id: "digital-glitch", title: "Digital Glitch", category: "Projection Themes", hue: 342 },
+  { id: "nature-awakening", title: "Nature Awakening", category: "Projection Themes", hue: 90 },
+  { id: "geometric-explosion", title: "Geometric Explosion", category: "Projection Themes", hue: 176 },
+];
+
+const FACADE_LAYERS = [
+  { id: "windows", name: "Windows" },
+  { id: "pillars", name: "Pillars" },
+  { id: "ledges", name: "Ledges" },
+  { id: "pediment", name: "Pediment" },
+  { id: "wall", name: "Wall" },
 ];
 
 const BUDDHA_SEGMENTATION = {
@@ -38,33 +53,36 @@ const BUDDHA_SEGMENTATION = {
   haloInnerRadius: 0.35,
 };
 const BUDDHA_LAYERS = [
-  { id: "buddha-halo", name: "Halo", color: "#f39c35" },
-  { id: "buddha-figure", name: "Buddha figure", color: "#e34d56" },
-  { id: "buddha-reliefs", name: "Pedestal reliefs", color: "#4f8dff" },
-  { id: "buddha-pedestal", name: "Pedestal", color: "#27c3d6" },
+  { id: "buddha-halo", name: "Halo", color: "#d9f36a" },
+  { id: "buddha-figure", name: "Buddha figure", color: "#ff7087" },
+  { id: "buddha-reliefs", name: "Pedestal reliefs", color: "#70dfff" },
+  { id: "buddha-pedestal", name: "Pedestal", color: "#61f2dc" },
 ];
 
 const BUILDINGS = [
   {
     id: "facade",
-    name: "Grand Facade",
-    description: "A classical frontage built for architectural mapping.",
+    name: "Palace",
+    description: "A monumental palace facade with distinct architectural projection surfaces.",
     technique: "Planar world-space projection follows the facade while keeping the window, column and cornice masks distinct.",
     kind: "facade",
     view: [0, 3.2, 11],
-    layers: [
-      { id: "windows", name: "Windows" },
-      { id: "pillars", name: "Pillars" },
-      { id: "ledges", name: "Ledges" },
-      { id: "pediment", name: "Pediment" },
-      { id: "wall", name: "Wall" },
-    ],
+    layers: FACADE_LAYERS,
+  },
+  {
+    id: "heritage-building",
+    name: "Heritage Building",
+    description: "A heritage frontage ready for a layered projection treatment.",
+    technique: "Independently addressable windows, pillars, ledges, pediment, and wall surfaces.",
+    kind: "facade",
+    view: [0, 3.2, 11],
+    layers: FACADE_LAYERS,
   },
   {
     id: "projection-wall",
-    name: "Projection Wall",
-    description: "A wide 16:9 canvas divided into three surfaces.",
-    technique: "Planar projection keeps the image continuous across the three wall panels.",
+    name: "Modern Skyscraper",
+    description: "A wide architectural canvas divided into three projection surfaces.",
+    technique: "Planar projection keeps the image continuous across the three facade panels.",
     kind: "wall",
     view: [0, 2.4, 10.5],
     layers: [
@@ -76,9 +94,9 @@ const BUILDINGS = [
   },
   {
     id: "immersive-wall",
-    name: "Immersive Wall",
-    description: "A semi-cylindrical canvas made from four curved panels.",
-    technique: "Cylindrical world-space mapping wraps one continuous image around the arc.",
+    name: "Abstract Architecture",
+    description: "A sculptural semi-cylindrical canvas made from four curved panels.",
+    technique: "Cylindrical world-space mapping wraps one continuous image around the structure.",
     kind: "cylinder",
     view: [0, 2.8, 10.5],
     layers: [
@@ -141,6 +159,8 @@ const FRAGMENT_SHADER = `
   uniform float uTime;
   uniform float uBrightness;
   uniform float uIntensity;
+  uniform float uSpeed;
+  uniform float uScale;
   uniform vec3 uTint;
   uniform int uVisual;
   uniform int uMapping;
@@ -171,7 +191,7 @@ const FRAGMENT_SHADER = `
 
   void main() {
     if (uVisual < 0) {
-      gl_FragColor = vec4(vec3(0.018, 0.021, 0.026), 1.0);
+      gl_FragColor = vec4(vec3(0.018, 0.035, 0.055), 1.0);
       return;
     }
 
@@ -187,26 +207,27 @@ const FRAGMENT_SHADER = `
       }
     }
 
+    uv = (uv - 0.5) * max(uScale, 0.05) + 0.5;
     vec2 p = (uv - 0.5) * vec2(1.7, 1.0);
-    float time = uTime;
+    float time = uTime * uSpeed;
     vec3 col = vec3(0.0);
 
     if (uVisual == 0) {
       float flow = sin(p.x * 8.0 + sin(p.y * 5.0 + time) * 2.0 - time * 1.4);
       float line = smoothstep(0.88, 1.0, 0.5 + 0.5 * flow);
       col = palette(p.x * 0.22 + p.y * 0.3 + time * 0.035,
-        vec3(0.08, 0.18, 0.25), vec3(0.32, 0.42, 0.5),
+        vec3(0.025, 0.13, 0.19), vec3(0.2, 0.52, 0.56),
         vec3(1.0), vec3(0.1, 0.35, 0.62)) * (0.25 + line * 0.85);
     } else if (uVisual == 1) {
       float radius = length(p);
       float bloom = exp(-radius * 1.7) * (0.5 + 0.5 * sin(radius * 15.0 - time));
       float spokes = pow(abs(cos(atan(p.y, p.x) * 6.0 + time * 0.18)), 10.0);
-      col = vec3(0.22, 0.06, 0.38) + vec3(0.5, 0.2, 0.9) * (bloom + spokes * 0.36);
+      col = vec3(0.19, 0.035, 0.25) + vec3(0.72, 0.25, 0.55) * (bloom + spokes * 0.36);
     } else if (uVisual == 2) {
       vec2 grid = abs(fract(uv * vec2(12.0, 7.0) - time * 0.12) - 0.5);
       float lines = 1.0 - smoothstep(0.46, 0.5, min(grid.x, grid.y));
       float reveal = smoothstep(-0.2, 0.8, uv.x - abs(uv.y - 0.5) * 0.3 + sin(time * 0.35) * 0.2);
-      col = vec3(0.8, 0.34, 0.06) * lines * reveal + vec3(0.15, 0.08, 0.025) * reveal;
+      col = vec3(0.7, 0.85, 0.22) * lines * reveal + vec3(0.1, 0.18, 0.15) * reveal;
     } else if (uVisual == 3) {
       float caustic = sin(p.x * 10.0 + sin(p.y * 8.0 + time) * 2.0)
         * sin(p.y * 11.0 - time * 0.7);
@@ -215,13 +236,13 @@ const FRAGMENT_SHADER = `
     } else if (uVisual == 4) {
       float emberNoise = noise21(p * 6.0 + vec2(0.0, -time * 0.4));
       float sparks = pow(max(0.0, sin(p.y * 11.0 - time * 2.0 + p.x * 3.0)), 8.0);
-      col = vec3(0.18, 0.025, 0.002) + vec3(1.0, 0.22, 0.015) * emberNoise * 0.75
-        + vec3(1.0, 0.72, 0.12) * sparks * 0.4;
+      col = vec3(0.14, 0.025, 0.065) + vec3(1.0, 0.25, 0.34) * emberNoise * 0.75
+        + vec3(1.0, 0.82, 0.43) * sparks * 0.4;
     } else if (uVisual == 5) {
       float sweep = 1.0 - smoothstep(0.0, 0.04, abs(fract(uv.x - time * 0.12) - 0.5));
       float bands = 0.5 + 0.5 * sin(uv.y * 17.0 + time * 1.4);
       col = palette(uv.y * 0.45 + time * 0.03,
-        vec3(0.15, 0.025, 0.32), vec3(0.32, 0.28, 0.55),
+        vec3(0.035, 0.08, 0.28), vec3(0.23, 0.45, 0.6),
         vec3(1.0), vec3(0.1, 0.45, 0.82)) * (0.2 + sweep * bands);
     } else if (uVisual == 6) {
       float angle = atan(p.y, p.x);
@@ -229,12 +250,43 @@ const FRAGMENT_SHADER = `
       float mandala = abs(sin(angle * 6.0 + radius * 9.0 - time * 0.12));
       float rings = abs(sin(radius * 18.0 - time * 0.3));
       float pattern = pow(1.0 - mandala, 8.0) * 0.7 + pow(1.0 - rings, 12.0) * 0.35;
-      col = vec3(0.55, 0.12, 0.015) + vec3(1.0, 0.48, 0.06) * pattern;
-    } else {
+      col = vec3(0.2, 0.12, 0.025) + vec3(0.86, 0.95, 0.3) * pattern;
+    } else if (uVisual == 7 || uVisual == 9) {
       float stars = step(0.994, hash21(floor(uv * vec2(90.0, 50.0))));
       float nebula = noise21(uv * 5.0 + time * 0.025);
       float drift = 0.35 + 0.65 * sin(uv.x * 6.0 + uv.y * 4.0 - time * 0.22);
-      col = vec3(0.035, 0.025, 0.14) + vec3(0.3, 0.12, 0.75) * nebula * drift
+      col = vec3(0.025, 0.035, 0.16) + vec3(0.25, 0.2, 0.75) * nebula * drift
+        + vec3(0.55, 0.7, 1.0) * stars;
+    } else if (uVisual == 8) {
+      float rays = pow(abs(cos(atan(p.y, p.x) * 8.0 + time * 0.12)), 12.0);
+      float rings = pow(1.0 - abs(sin(length(p) * 13.0 - time * 0.4)), 10.0);
+      col = vec3(0.18, 0.1, 0.035) + vec3(1.0, 0.72, 0.35) * (rays * 0.55 + rings * 0.65);
+    } else if (uVisual == 10) {
+      float metalFlow = sin(p.x * 8.0 + sin(p.y * 5.0 + time * 0.7) * 2.4);
+      float reflection = pow(max(0.0, 0.5 + 0.5 * metalFlow), 8.0);
+      float brushed = 0.5 + 0.5 * sin(p.y * 38.0 + metalFlow * 2.0);
+      col = vec3(0.08, 0.17, 0.2) + vec3(0.38, 0.82, 0.82) * (reflection * 0.78 + brushed * 0.12);
+    } else if (uVisual == 11) {
+      float scan = step(0.48, fract(uv.y * 24.0 + time * 0.18));
+      float blocks = step(0.45, hash21(floor(vec2(uv.x * 18.0 + floor(time * 4.0), uv.y * 28.0))));
+      float glitch = step(0.78, noise21(uv * vec2(11.0, 5.0) + floor(time * 5.0)));
+      col = vec3(0.09, 0.025, 0.12) + vec3(1.0, 0.25, 0.4) * blocks * scan
+        + vec3(0.18, 0.92, 0.82) * glitch;
+    } else if (uVisual == 12) {
+      float leafVein = abs(sin(p.x * 5.0 + sin(p.y * 3.0 + time * 0.2) * 2.0));
+      float canopy = noise21(p * 4.0 + vec2(0.0, time * 0.08));
+      float glow = pow(1.0 - leafVein, 5.0) * canopy;
+      col = vec3(0.025, 0.12, 0.075) + vec3(0.65, 0.9, 0.28) * (canopy * 0.45 + glow);
+    } else if (uVisual == 13) {
+      vec2 cell = fract(uv * vec2(9.0, 6.0) + 0.5) - 0.5;
+      float shard = step(0.25, sin((cell.x + cell.y) * 9.0 + time * 0.2));
+      float burst = pow(max(0.0, 1.0 - length(uv - 0.5) * 1.2), 3.0);
+      col = vec3(0.05, 0.12, 0.18) + vec3(0.25, 0.95, 0.85) * (shard * 0.38 + burst * 0.82);
+      col *= 0.6 + 0.4 * noise21(uv * 12.0);
+    } else {
+      float stars = step(0.994, hash21(floor(uv * vec2(90.0, 50.0))));
+      float nebula = noise21(uv * 5.0 + time * 0.025);
+      col = vec3(0.025, 0.035, 0.16) + vec3(0.25, 0.2, 0.75) * nebula
         + vec3(0.55, 0.7, 1.0) * stars;
     }
 
@@ -249,7 +301,7 @@ const FRAGMENT_SHADER = `
 function makeDefaultProjects() {
   return Object.fromEntries(BUILDINGS.map((building) => [
     building.id,
-    building.id === "facade" ? { windows: VISUALS[0].id } : {},
+    building.kind === "facade" ? { windows: VISUALS[0].id } : {},
   ]));
 }
 
@@ -295,7 +347,7 @@ function Surface({ material, selected, geometry = "box", args, position, rotatio
       {geometry === "plane" && <planeGeometry args={args} />}
       {geometry === "sphere" && <sphereGeometry args={args} />}
       {geometry === "shape" && <shapeGeometry args={args} />}
-      {(selected || modelView) && <Edges color="#FFA500" threshold={12} />}
+      {(selected || modelView) && <Edges color="#61f2dc" threshold={12} />}
     </mesh>
   );
 }
@@ -572,12 +624,16 @@ function Stage({
   playing,
   brightness,
   intensity,
+  animationSpeed,
+  patternScale,
   tint,
   mappingMode,
   projectionEnabled,
   frontVersion,
   replayVersion,
   onCanvasReady,
+  isVisible,
+  reducedMotion,
 }) {
   const controlsRef = useRef(null);
   const pointerStartRef = useRef(null);
@@ -585,6 +641,8 @@ function Stage({
     uTime: { value: 0 },
     uBrightness: { value: 1 },
     uIntensity: { value: 1 },
+    uSpeed: { value: 1 },
+    uScale: { value: 1 },
     uTint: { value: new THREE.Vector3(1, 1, 1) },
     uMapping: { value: 1 },
     uProjectionType: { value: 0 },
@@ -596,6 +654,8 @@ function Stage({
         uTime: sharedUniforms.uTime,
         uBrightness: sharedUniforms.uBrightness,
         uIntensity: sharedUniforms.uIntensity,
+        uSpeed: sharedUniforms.uSpeed,
+        uScale: sharedUniforms.uScale,
         uTint: sharedUniforms.uTint,
         uMapping: sharedUniforms.uMapping,
         uProjectionType: { value: building.kind === "cylinder" ? 1 : building.kind === "cube" ? 2 : building.kind === "buddha" ? 3 : 0 },
@@ -608,7 +668,7 @@ function Stage({
     }),
   ])), [building, sharedUniforms]);
   const baseMaterial = useMemo(() => new THREE.MeshStandardMaterial({
-    color: "#17191d",
+    color: "#0a1a2c",
     roughness: 0.76,
     metalness: 0.16,
   }), []);
@@ -636,6 +696,8 @@ function Stage({
     // eslint-disable-next-line react-hooks/immutability
     sharedUniforms.uBrightness.value = brightness;
     sharedUniforms.uIntensity.value = intensity;
+    sharedUniforms.uSpeed.value = animationSpeed;
+    sharedUniforms.uScale.value = patternScale;
     sharedUniforms.uTint.value.set(color.r, color.g, color.b);
     sharedUniforms.uMapping.value = mappingMode === "surface" ? 1 : 0;
     sharedUniforms.uProjectionType.value = building.kind === "cylinder" ? 1 : building.kind === "cube" ? 2 : building.kind === "buddha" ? 3 : 0;
@@ -643,7 +705,7 @@ function Stage({
       const visualId = projectionEnabled ? assignments[layer.id] : null;
       materials[layer.id].uniforms.uVisual.value = visualId ? VISUAL_INDEX[visualId] : -1;
     });
-  }, [assignments, brightness, building, intensity, mappingMode, materials, projectionEnabled, sharedUniforms, tint]);
+  }, [animationSpeed, assignments, brightness, building, intensity, mappingMode, materials, patternScale, projectionEnabled, sharedUniforms, tint]);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/immutability
@@ -681,6 +743,7 @@ function Stage({
 
   return (
     <Canvas
+      frameloop={!isVisible ? "never" : reducedMotion ? "demand" : "always"}
       dpr={building.kind === "buddha" ? [1, 1.25] : [1, 1.75]}
       camera={{ position: building.view, fov: 36, near: 0.1, far: 100 }}
       gl={{ antialias: true, alpha: true, preserveDrawingBuffer: true, powerPreference: "high-performance" }}
@@ -688,20 +751,20 @@ function Stage({
       fallback={<div className="fz-webgl-error">WebGL is unavailable in this browser. You can still explore the building and visual controls.</div>}
       onCreated={({ gl }) => onCanvasReady(gl.domElement)}
     >
-      <color attach="background" args={["#050505"]} />
-      <fog attach="fog" args={["#050505", 18, 38]} />
+      <color attach="background" args={["#061326"]} />
+      <fog attach="fog" args={["#061326", 18, 38]} />
       <ambientLight intensity={0.72} />
       <directionalLight position={[5, 9, 8]} intensity={1.3} castShadow />
-      <pointLight position={[0, 0.2, 0]} color="#ff8c18" intensity={0.6} distance={9} />
+      <pointLight position={[0, 0.2, 0]} color="#50e8dd" intensity={0.8} distance={9} />
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.08, 0]} receiveShadow>
         <circleGeometry args={[6.5, 64]} />
-        <meshStandardMaterial color="#08090b" roughness={0.88} metalness={0.18} />
+        <meshStandardMaterial color="#0a1a2c" roughness={0.88} metalness={0.18} />
       </mesh>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.065, 0]}>
         <circleGeometry args={[4.2, 48]} />
-        <meshBasicMaterial color="#ff8411" transparent opacity={0.06} depthWrite={false} />
+        <meshBasicMaterial color="#53e9df" transparent opacity={0.07} depthWrite={false} />
       </mesh>
-      <gridHelper args={[13, 26, "#38291a", "#171719"]} position={[0, -0.05, 0]} />
+      <gridHelper args={[13, 26, "#246274", "#132c43"]} position={[0, -0.05, 0]} />
       <StageLoop playing={playing} sharedUniforms={sharedUniforms} />
       <ModelViewContext.Provider value={!projectionEnabled}>
         {renderBuilding()}
@@ -736,6 +799,10 @@ function Workspace({
   setBrightness,
   intensity,
   setIntensity,
+  animationSpeed,
+  setAnimationSpeed,
+  patternScale,
+  setPatternScale,
   tint,
   setTint,
   mappingMode,
@@ -744,6 +811,8 @@ function Workspace({
   setProjectionEnabled,
   onExit,
   lenisRef,
+  isVisible,
+  reducedMotion,
 }) {
   const [category, setCategory] = useState("All");
   const [leftDrawerOpen, setLeftDrawerOpen] = useState(false);
@@ -789,9 +858,30 @@ function Workspace({
 
   useEffect(() => {
     const handleKeyDown = (event) => {
-      if (event.key !== "Escape") return;
-      if (saveModalOpen) setSaveModalOpen(false);
-      else onExit();
+      if (event.key === "Escape") {
+        if (saveModalOpen) setSaveModalOpen(false);
+        else onExit();
+        return;
+      }
+      if (event.key !== "Tab" || !overlayRef.current) return;
+
+      const focusRoot = saveModalOpen
+        ? overlayRef.current.querySelector(".fz-save-modal")
+        : overlayRef.current;
+      if (!focusRoot) return;
+      const focusable = focusRoot.querySelectorAll(
+        'a[href], button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])',
+      );
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (!first || !last) return;
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
     };
     document.addEventListener("keydown", handleKeyDown);
     return () => document.removeEventListener("keydown", handleKeyDown);
@@ -857,6 +947,8 @@ function Workspace({
     setPlaying(true);
     setBrightness(1);
     setIntensity(1);
+    setAnimationSpeed(1);
+    setPatternScale(1);
     setTint("#ffffff");
     setMappingMode("surface");
     setProjectionEnabled(true);
@@ -875,19 +967,19 @@ function Workspace({
       canvas.height = webglCanvas.height + bandHeight;
       const context = canvas.getContext("2d");
       if (!context) throw new Error("Could not create a screenshot canvas.");
-      context.fillStyle = "#050505";
+      context.fillStyle = "#061326";
       context.fillRect(0, 0, canvas.width, canvas.height);
       context.drawImage(webglCanvas, 0, 0);
-      context.fillStyle = "#111214";
+      context.fillStyle = "#0b2035";
       context.fillRect(0, webglCanvas.height, canvas.width, bandHeight);
-      context.fillStyle = "#FFA500";
+      context.fillStyle = "#61f2dc";
       context.fillRect(0, webglCanvas.height, canvas.width, 2);
-      context.fillStyle = "#f4f4f1";
-      context.font = "600 24px Arial, sans-serif";
-      context.fillText("DREAMCATCHER STUDIOS", 32, webglCanvas.height + 42);
-      context.fillStyle = "#b8b8b8";
-      context.font = "16px Arial, sans-serif";
-      context.fillText(`Fun Zone · ${building.name}`, 32, webglCanvas.height + 68);
+      context.fillStyle = "#f4efcf";
+      context.font = "600 24px monospace";
+      context.fillText("D/C SIGNAL OFFICE", 32, webglCanvas.height + 42);
+      context.fillStyle = "#b1d0c8";
+      context.font = "16px monospace";
+      context.fillText(`Projection Study · ${building.name}`, 32, webglCanvas.height + 68);
       setScreenshotData(canvas.toDataURL("image/png"));
       setEmailStatus("");
       setSaveModalOpen(true);
@@ -914,6 +1006,8 @@ function Workspace({
       `Selected visual: ${activeVisual?.title || "None"}`,
       `Brightness: ${brightness.toFixed(2)}`,
       `Intensity: ${intensity.toFixed(2)}`,
+      `Animation speed: ${animationSpeed.toFixed(2)}`,
+      `Pattern scale: ${patternScale.toFixed(2)}`,
       `Mapping mode: ${mappingMode === "surface" ? "Surface-fit" : "Flat video"}`,
       "Layer assignments:",
       layerDetails,
@@ -962,8 +1056,8 @@ function Workspace({
           <div className="fz-topbar-brand">
             <span className="fz-brand-mark" aria-hidden="true">DC</span>
             <div>
-              <strong id="fz-workspace-heading">FUN ZONE</strong>
-              <span>PLAY WITH LIGHT</span>
+              <strong id="fz-workspace-heading">D/C LAB</strong>
+              <span>TRANSMISSION 001 / LIVE MAPPING</span>
             </div>
           </div>
           <div className="fz-mobile-drawer-actions">
@@ -972,7 +1066,7 @@ function Workspace({
           </div>
           <div className="fz-topbar-actions">
             <button type="button" className="fz-button fz-quiet" onClick={resetProjection}>Reset projection</button>
-            <button type="button" className="fz-button fz-exit" onClick={onExit}>Exit Fun Zone <span aria-hidden="true">×</span></button>
+            <button type="button" className="fz-button fz-exit" onClick={onExit}>Exit Secret Studio <span aria-hidden="true">×</span></button>
           </div>
         </header>
 
@@ -1050,12 +1144,16 @@ function Workspace({
               playing={playing}
               brightness={brightness}
               intensity={intensity}
+              animationSpeed={animationSpeed}
+              patternScale={patternScale}
               tint={tint}
               mappingMode={mappingMode}
               projectionEnabled={projectionEnabled}
               frontVersion={frontVersion}
               replayVersion={replayVersion}
               onCanvasReady={setWebglCanvas}
+              isVisible={isVisible}
+              reducedMotion={reducedMotion}
             />
             <div className="fz-vignette" aria-hidden="true" />
             <div className="fz-stage-instructions">DRAG TO ORBIT <span>·</span> SCROLL TO ZOOM</div>
@@ -1172,14 +1270,16 @@ function Workspace({
             </div>
             <RangeControl label="Brightness" value={brightness} min={0.2} max={2} step={0.01} onChange={setBrightness} />
             <RangeControl label="Intensity" value={intensity} min={0} max={2} step={0.01} onChange={setIntensity} />
+            <RangeControl label="Animation speed" value={animationSpeed} min={0.1} max={2.5} step={0.01} onChange={setAnimationSpeed} />
+            <RangeControl label="Pattern scale" value={patternScale} min={0.5} max={3} step={0.01} onChange={setPatternScale} />
             <div className="fz-tint-control">
               <span>Tint</span>
               <div className="fz-tint-swatches">
                 {[
                   ["White", "#ffffff"],
-                  ["Orange", "#FFA500"],
-                  ["Cyan", "#52e5e5"],
-                  ["Pink", "#ff6bb3"],
+                  ["Phosphor", "#61f2dc"],
+                  ["Coral", "#ff7087"],
+                  ["Signal lime", "#d9f36a"],
                 ].map(([label, color]) => (
                   <button
                     type="button"
@@ -1259,7 +1359,7 @@ function RangeControl({ label, value, min, max, step, onChange }) {
   );
 }
 
-export default function FunZone({ lenisRef, open = false, onOpenChange }) {
+export default function FunZone({ lenisRef, open = false, onOpenChange, isVisible = true, reducedMotion = false }) {
   const [workspaceOpen, setWorkspaceOpen] = useState(open);
   const [buildingId, setBuildingId] = useState("facade");
   const [assignments, setAssignments] = useState(makeDefaultProjects);
@@ -1267,6 +1367,8 @@ export default function FunZone({ lenisRef, open = false, onOpenChange }) {
   const [playing, setPlaying] = useState(true);
   const [brightness, setBrightness] = useState(1);
   const [intensity, setIntensity] = useState(1);
+  const [animationSpeed, setAnimationSpeed] = useState(1);
+  const [patternScale, setPatternScale] = useState(1);
   const [tint, setTint] = useState("#ffffff");
   const [mappingMode, setMappingMode] = useState("surface");
   const [projectionEnabled, setProjectionEnabled] = useState(true);
@@ -1297,6 +1399,10 @@ export default function FunZone({ lenisRef, open = false, onOpenChange }) {
           setBrightness={setBrightness}
           intensity={intensity}
           setIntensity={setIntensity}
+          animationSpeed={animationSpeed}
+          setAnimationSpeed={setAnimationSpeed}
+          patternScale={patternScale}
+          setPatternScale={setPatternScale}
           tint={tint}
           setTint={setTint}
           mappingMode={mappingMode}
@@ -1305,6 +1411,8 @@ export default function FunZone({ lenisRef, open = false, onOpenChange }) {
           setProjectionEnabled={setProjectionEnabled}
           onExit={closeWorkspace}
           lenisRef={lenisRef}
+          isVisible={isVisible}
+          reducedMotion={reducedMotion}
         />,
         document.body,
       )}

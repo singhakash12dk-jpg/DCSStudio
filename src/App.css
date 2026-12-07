@@ -425,3 +425,47 @@
 #services {
   scroll-margin-top: 88px;
 }
+
+.loader-screen {
+  background: #000;
+  flex-direction: column;
+}
+
+.loader-video {
+  display: block;
+  width: min(90vw, 1120px);
+  max-height: 82vh;
+  aspect-ratio: 16 / 9;
+  object-fit: contain;
+  background: #000;
+}
+
+.loader-playback-progress {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: min(430px, 72vw);
+  margin-top: 8px;
+  z-index: 1;
+}
+
+.loader-playback-progress-label {
+  align-self: flex-end;
+  color: rgba(244, 244, 241, 0.9);
+  font: 400 11px/1 "Inter", sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+.loader-playback-progress-track {
+  width: 100%;
+  height: 2px;
+  overflow: hidden;
+  background: rgba(244, 244, 241, 0.24);
+}
+
+.loader-playback-progress-fill {
+  width: 0;
+  height: 100%;
+  background: #ff7a00;
+  transition: width 0.16s linear;
+}

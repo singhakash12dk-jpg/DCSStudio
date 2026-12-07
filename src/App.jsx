@@ -13,6 +13,7 @@ import "./caseStudies.css";
 import "./workGallery.css";
 import "./teamPremium.css";
 import ImmersiveScene from "./ImmersiveScene.jsx";
+import SecretStudioEntrance from "./SecretStudioEntrance.jsx";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -2576,106 +2577,70 @@ function Projector3DScene() {
 }
 
 function LoadingScreen({ onFinish }) {
-  const [progress, setProgress] = useState(0);
   const loaderRef = useRef();
-
-  // Subtle dark film dust specks on the blank screen matching the reference image
-  const dustSpecks = useMemo(
-    () => [
-      { left: "24%", top: "38%", size: "3px", delay: "0.1s" },
-      { left: "51%", top: "27%", size: "3.5px", delay: "0.4s" },
-      { left: "48%", top: "63%", size: "4px", delay: "0.2s" },
-      { left: "29%", top: "79%", size: "3.5px", delay: "0.7s" },
-      { left: "78%", top: "17%", size: "3px", delay: "0.3s" },
-      { left: "82%", top: "72%", size: "3px", delay: "0.6s" },
-      { left: "89%", top: "36%", size: "2.5px", delay: "0.5s" },
-    ],
-    []
-  );
-
-  useEffect(() => {
-    let current = 0;
-    const interval = setInterval(() => {
-      current += Math.random() * 11 + 3;
-      if (current >= 100) {
-        current = 100;
-        clearInterval(interval);
-        setTimeout(() => {
-          gsap.to(loaderRef.current, {
-            opacity: 0,
-            duration: 0.75,
-            ease: "power2.inOut",
-            onComplete: onFinish,
-          });
-        }, 450);
-      }
-      setProgress(Math.min(Math.round(current), 100));
-    }, 120);
-    return () => clearInterval(interval);
+  const finishedRef = useRef(false);
+  const [videoProgress, setVideoProgress] = useState(1);
+  const [isFinishing, setIsFinishing] = useState(false);
+  const updateVideoProgress = (event) => {
+    const { currentTime, duration } = event.currentTarget;
+    if (duration > 0) {
+      setVideoProgress(Math.max(1, Math.min(100, Math.round((currentTime / duration) * 100))));
+    }
+  };
+  const finishLoading = useCallback(() => {
+    if (finishedRef.current) return;
+    finishedRef.current = true;
+    setIsFinishing(true);
+    setVideoProgress(100);
+    gsap.to(loaderRef.current, {
+      opacity: 0,
+      duration: 0.75,
+      ease: "power2.inOut",
+      onComplete: onFinish,
+    });
   }, [onFinish]);
 
-  const frameNumber = String(Math.min(Math.floor(progress / 4) + 1, 24)).padStart(2, "0");
+  useEffect(() => {
+    const loaderElement = loaderRef.current;
+    const fallbackTimeout = window.setTimeout(finishLoading, 2250);
+    return () => {
+      window.clearTimeout(fallbackTimeout);
+      gsap.killTweensOf(loaderElement);
+    };
+  }, [finishLoading]);
 
   return (
-    <div className="loader-screen" ref={loaderRef}>
-      {/* 1. RIGHT SIDE: ROUNDED BLANK PROJECTION SCREEN */}
-      <div className="ref-blank-screen-stage" aria-hidden="true">
-        <div className="ref-screen-wall-glow" />
-        <div className="ref-blank-screen">
-          <div className="ref-screen-beam-wash" />
-          <div className="ref-projected-branding">
-            <img
-              className="ref-projected-logo"
-              src={`${IMG_BASE}logo-black-text.png`}
-              alt=""
-              draggable={false}
-            />
-          </div>
-          <div className="ref-hair-scratch" />
-          {dustSpecks.map((s, idx) => (
-            <span
-              key={idx}
-              className="ref-dust-speck"
-              style={{
-                left: s.left,
-                top: s.top,
-                width: s.size,
-                height: s.size,
-                animationDelay: s.delay,
-              }}
-            />
-          ))}
-        </div>
-      </div>
-
-      {/* 2. CENTER-LEFT: WISPY VOLUMETRIC LIGHT RAYS FROM LENS TO SCREEN */}
-      <div className="ref-projector-rays" aria-hidden="true">
-        <div className="ref-ray-fan" />
-        <div className="ref-ray-core" />
-      </div>
-
-      {/* 3. LEFT FOREGROUND: 3D VINTAGE PROJECTOR WITH PERFORATED REELS */}
-      <div className="loader-webgl-canvas">
-        <Canvas
-          shadows
-          camera={{ position: [0, 0.05, 5.2], fov: 38 }}
-          gl={{ alpha: true, antialias: true }}
+    <div className="loader-screen" ref={loaderRef} role="status" aria-label="Loading Dreamcatcher Studios">
+      <video
+        className="loader-video"
+        autoPlay
+        loop
+        muted
+        playsInline
+        preload="auto"
+        aria-hidden="true"
+        onError={finishLoading}
+        onTimeUpdate={updateVideoProgress}
+      >
+        <source src={`${import.meta.env.BASE_URL}videos/loading-screen.mp4`} type="video/mp4" />
+      </video>
+      <div className="loader-playback-progress">
+        <span className="loader-playback-progress-label">{videoProgress}%</span>
+        <div
+          className="loader-playback-progress-track"
+          role="progressbar"
+          aria-label="Video playback progress"
+          aria-valuemin={1}
+          aria-valuemax={100}
+          aria-valuenow={videoProgress}
         >
-          <Projector3DScene/>
-        </Canvas>
-      </div>
-
-      {/* 4. SUBTLE BOTTOM PROGRESS BAR */}
-      <div className="loader-hud">
-        <div className="loader-hud-meta">
-          <span>35MM PROJECTION // 24 FPS</span>
-          <span>FRAME {frameNumber}</span>
-          <span className="loader-progress-percent" aria-live="polite">
-            {progress}%
-          </span>
-        </div>
-        <div className="loader-bar-track">
-          <div className="loader-bar-fill" style={{ width: `${progress}%` }} />
+          <div
+            className="loader-playback-progress-fill"
+            style={{
+              width: `${videoProgress}%`,
+              transitionDuration: isFinishing ? "0.75s" : "0.16s",
+            }}
+          />
         </div>
       </div>
     </div>
@@ -2914,6 +2879,7 @@ export default function App() {
           ) : currentPage === "work" ? (
             <WorkGallery onBack={handleBackToHome} />
           ) : null}
+          {!standaloneCaseStudyId && <SecretStudioEntrance lenisRef={lenisRef} />}
         </div>
       )}
 
