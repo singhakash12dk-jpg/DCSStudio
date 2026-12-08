@@ -186,7 +186,7 @@
 
 .fz-overlay {
   position: fixed !important;
-  z-index: 3000 !important;
+  z-index: 10000 !important;
   inset: 0 !important;
   display: block !important;
   width: 100vw;
@@ -1055,9 +1055,9 @@
   }
 
   .fz-topbar .fz-button {
-    min-height: 30px;
-    padding: 6px 8px !important;
-    font-size: 8px !important;
+    min-height: 44px;
+    padding: 8px 10px !important;
+    font-size: 9px !important;
   }
 
   .fz-sidebar {
@@ -1090,8 +1090,8 @@
     top: 0;
     right: 0;
     display: grid;
-    width: 28px;
-    height: 28px;
+    width: 44px;
+    height: 44px;
     border: 1px solid rgba(244, 244, 241, 0.16) !important;
   }
 
@@ -1115,20 +1115,43 @@
 
   .fz-stage-column {
     grid-column: 1;
+    z-index: 0;
   }
 
   .fz-stage-toolbar {
     top: 12px;
+    right: 10px;
+    left: 10px;
+    max-width: none;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    transform: none;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    touch-action: pan-x;
+  }
+
+  .fz-stage-toolbar::-webkit-scrollbar {
+    display: none;
   }
 
   .fz-stage-toolbar .fz-button {
-    min-height: 29px;
-    padding: 6px 7px !important;
-    font-size: 7px !important;
+    flex: 0 0 auto;
+    min-height: 44px;
+    padding: 8px 10px !important;
+    font-size: 10px !important;
+    white-space: nowrap;
   }
 }
 
 @media (max-width: 560px) {
+  .fz-topbar {
+    gap: 6px;
+    padding: 0 6px;
+  }
+
   .immersive-app-shell section#funzone.fz-landing {
     min-height: 500px;
     padding: 68px 20px !important;
@@ -1158,48 +1181,57 @@
   }
 
   .fz-topbar .fz-button {
-    min-height: 28px;
-    padding: 5px 6px !important;
-    font-size: 7px !important;
-    letter-spacing: 0.04em !important;
+    min-height: 44px;
+    padding: 8px !important;
+    font-size: 9px !important;
+    letter-spacing: 0.03em !important;
   }
 
-  .fz-stage-toolbar {
-    right: 8px;
-    left: 8px;
-    max-width: none;
-    gap: 4px;
-    transform: none;
+  .fz-drawer-close,
+  .fz-clear-layer {
+    width: 44px;
+    height: 44px;
   }
 
-  .fz-stage-toolbar .fz-button {
-    flex: 1 1 auto;
-    padding: 5px 4px !important;
-    font-size: 6px !important;
-    letter-spacing: 0.02em !important;
+  .fz-layer-select {
+    min-height: 48px;
+    padding: 10px 8px !important;
+  }
+
+  .fz-category-chip {
+    min-height: 44px;
+    font-size: 10px;
+  }
+
+  .fz-layer-actions .fz-subtle,
+  .fz-layer-actions .fz-text-button {
+    min-height: 44px;
   }
 
   .fz-technique-card {
-    bottom: 34px;
+    bottom: 42px;
     left: 8px;
-    width: min(260px, calc(100% - 16px));
-    padding: 9px;
+    width: min(280px, calc(100% - 16px));
+    padding: 12px;
   }
 
   .fz-technique-card p {
-    font-size: 9px;
+    font-size: 12px;
+    line-height: 1.45;
   }
 
   .fz-stage-instructions {
-    right: 8px;
+    right: 10px;
     bottom: 10px;
-    font-size: 7px;
+    font-size: 10px;
+    letter-spacing: 0.08em;
   }
 
   .fz-viewport-footer {
-    min-height: 32px;
-    padding: 0 8px;
-    font-size: 7px;
+    min-height: 44px;
+    padding: 0 10px;
+    font-size: 10px;
+    letter-spacing: 0.06em;
   }
 
   .fz-save-modal {
@@ -1208,6 +1240,13 @@
 
   .fz-visitor-form {
     grid-template-columns: 1fr;
+  }
+
+  .fz-visitor-form input,
+  .fz-visitor-form select,
+  .fz-visitor-form textarea {
+    min-height: 48px;
+    font-size: 16px;
   }
 
   .fz-visitor-form label,

@@ -1070,6 +1070,13 @@ function Workspace({
           </div>
         </header>
 
+        {(leftDrawerOpen || rightDrawerOpen) && (
+          <button type="button" className="fz-drawer-scrim" aria-label="Close panels" onClick={() => {
+            setLeftDrawerOpen(false);
+            setRightDrawerOpen(false);
+          }} />
+        )}
+
         <aside className={`fz-sidebar fz-sidebar-left${leftDrawerOpen ? " fz-drawer-open" : ""}`} aria-label="Choose a building">
           <div className="fz-panel-heading">
             <span className="fz-kicker">01 / SCENE</span>
@@ -1307,13 +1314,6 @@ function Workspace({
           </section>
         </aside>
       </div>
-
-      {(leftDrawerOpen || rightDrawerOpen) && (
-        <button type="button" className="fz-drawer-scrim" aria-label="Close panels" onClick={() => {
-          setLeftDrawerOpen(false);
-          setRightDrawerOpen(false);
-        }} />
-      )}
 
       {saveModalOpen && (
         <div className="fz-modal-backdrop">

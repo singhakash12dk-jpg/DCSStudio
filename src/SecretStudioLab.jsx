@@ -203,10 +203,12 @@ function createAmbientSound() {
   return { context, lowTone, highTone, filter, master };
 }
 
-export default function SecretStudioLab({ lenisRef, onClose }) {
-  const [selectedId, setSelectedId] = useState("projection");
-  const [projectionOpen, setProjectionOpen] = useState(false);
-  const [activeExperimentId, setActiveExperimentId] = useState(null);
+export default function SecretStudioLab({ lenisRef, onClose, initialExperimentId = null }) {
+  const [selectedId, setSelectedId] = useState(initialExperimentId || "projection");
+  const [projectionOpen, setProjectionOpen] = useState(initialExperimentId === "projection");
+  const [activeExperimentId, setActiveExperimentId] = useState(
+    initialExperimentId && initialExperimentId !== "projection" ? initialExperimentId : null,
+  );
   const [isMobile, setIsMobile] = useState(() => window.matchMedia("(max-width: 700px)").matches);
   const [isVisible, setIsVisible] = useState(() => !document.hidden);
   const [reducedMotion, setReducedMotion] = useState(() =>

@@ -282,9 +282,9 @@
 
   #team .team-view-more,
   .team-all-page .team-view-more {
-    min-height: 38px;
+    min-height: 44px;
     padding: 0 13px !important;
-    font-size: 0.72rem !important;
+    font-size: 0.78rem !important;
   }
 
   #team .team-scroll-track,
@@ -306,7 +306,7 @@
 
   #team .team-slide-role,
   .team-all-page .team-slide-role {
-    font-size: 0.66rem !important;
+    font-size: 0.76rem !important;
   }
 
   .team-all-page {

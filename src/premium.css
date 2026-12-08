@@ -3859,6 +3859,152 @@ textarea {
   }
 }
 
+@media (max-width: 760px) {
+  :root {
+    --page-gutter: clamp(16px, 4.5vw, 22px);
+  }
+
+  .immersive-app-shell .about-section,
+  .immersive-app-shell .services-section,
+  .immersive-app-shell #services.svc-section,
+  .immersive-app-shell .work-gallery-page,
+  .immersive-app-shell .team-scroll-section,
+  .immersive-app-shell .contact-section {
+    height: auto !important;
+    min-height: 0 !important;
+    justify-content: flex-start !important;
+    padding: clamp(48px, 8vh, 68px) var(--page-gutter) !important;
+    scroll-margin-top: 76px;
+  }
+
+  .immersive-app-shell .about-copy .about-text,
+  .immersive-app-shell .contact-intro-copy,
+  .immersive-app-shell .svc-detail-story,
+  .immersive-app-shell .svc-highlight,
+  .immersive-app-shell .case-studies-heading p {
+    font-size: 14px !important;
+    line-height: 1.65 !important;
+  }
+
+  .immersive-app-shell .section-label,
+  .immersive-app-shell .services-label,
+  .immersive-app-shell .case-studies-eyebrow,
+  .immersive-app-shell .svc-eyebrow,
+  .immersive-app-shell .svc-detail-eyebrow,
+  .immersive-app-shell .team-label,
+  .immersive-app-shell .contact-label {
+    font-size: 10px !important;
+    letter-spacing: 0.12em !important;
+  }
+
+  .immersive-app-shell .svc-card-kicker,
+  .immersive-app-shell .svc-card-number,
+  .immersive-app-shell .svc-highlight-number,
+  .immersive-app-shell .team-slide-role {
+    font-size: 11px !important;
+  }
+
+  .immersive-app-shell .svc-card-description {
+    font-size: 13px !important;
+    line-height: 1.5 !important;
+  }
+
+  .immersive-app-shell .svc-watch-pill {
+    min-height: 44px;
+    font-size: 10px !important;
+    letter-spacing: 0.08em;
+  }
+
+  .immersive-app-shell .svc-arrow,
+  .immersive-app-shell .hero-cta,
+  .immersive-app-shell .team-view-more {
+    min-height: 44px;
+  }
+
+  .immersive-app-shell .svc-arrow,
+  .immersive-app-shell .svc-modal-close,
+  .immersive-app-shell .nav-toggle {
+    width: 44px;
+    height: 44px;
+  }
+
+  .immersive-app-shell .contact-form button {
+    min-height: 48px;
+  }
+
+  .immersive-app-shell .about-feature-item {
+    font-size: 10px;
+    line-height: 1.4;
+  }
+
+  .immersive-app-shell .form-group label {
+    font-size: 12px !important;
+  }
+
+  .immersive-app-shell .contact-form input:not([type="hidden"]),
+  .immersive-app-shell .contact-form select {
+    min-height: 48px;
+    font-size: 16px !important;
+  }
+
+  .immersive-app-shell .contact-form textarea {
+    min-height: 136px;
+    font-size: 16px !important;
+  }
+
+  .immersive-app-shell .footer-col a,
+  .immersive-app-shell .footer-col p {
+    font-size: 13px !important;
+  }
+
+  .immersive-app-shell .footer-inner {
+    gap: 24px !important;
+    padding: 36px var(--page-gutter) 28px !important;
+  }
+
+  .immersive-app-shell .footer-links-group {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 18px 14px !important;
+  }
+
+  .immersive-app-shell .footer-col h4 {
+    margin-bottom: 12px;
+    font-size: 12px !important;
+  }
+
+  .immersive-app-shell .footer-col a {
+    min-height: 44px !important;
+    margin-bottom: 4px;
+    line-height: 1.4;
+  }
+}
+
+@media (max-width: 420px) {
+  .immersive-app-shell .about-section,
+  .immersive-app-shell .services-section,
+  .immersive-app-shell #services.svc-section,
+  .immersive-app-shell .work-gallery-page,
+  .immersive-app-shell .team-scroll-section,
+  .immersive-app-shell .contact-section {
+    padding-right: 16px !important;
+    padding-left: 16px !important;
+  }
+
+  .immersive-app-shell .contact-form .form-row {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  .immersive-app-shell .about-feature-rail {
+    min-height: 108px;
+  }
+
+  .immersive-app-shell .about-feature-item {
+    padding-right: 3px;
+    padding-left: 3px;
+    font-size: 9px;
+  }
+}
+
 .immersive-app-shell #work.light-showcase-section,
 .immersive-app-shell #team.team-scroll-section,
 .immersive-app-shell #work-gallery.work-gallery-page,

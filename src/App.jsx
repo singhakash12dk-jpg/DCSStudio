@@ -1089,6 +1089,7 @@ function LightArtShowcase({
   const detailBackRef = useRef(null);
   const lightboxRef = useRef(null);
   const galleryTriggerRef = useRef(null);
+  const galleryPointerRef = useRef(null);
   const carouselTrackRef = useRef(null);
   const playbackElapsedRef = useRef(0);
   const dragStartRef = useRef(null);
@@ -1096,6 +1097,16 @@ function LightArtShowcase({
   const [progress, setProgress] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
   const caseStudy = caseStudies[activeIndex];
+  const galleryImageIndexes = useMemo(
+    () => caseStudy.gallery.reduce((indexes, item, index) => {
+      if (item.image) indexes.push(index);
+      return indexes;
+    }, []),
+    [caseStudy],
+  );
+  const selectedGalleryPosition =
+    selectedGallery === null ? -1 : galleryImageIndexes.indexOf(selectedGallery.index);
+  const isGalleryOpen = selectedGallery !== null;
   const nextCase = caseStudies[(activeIndex + 1) % caseStudies.length];
   const closeDetails = useCallback(() => {
     setDetailOpen(false);
@@ -1192,31 +1203,69 @@ function LightArtShowcase({
   }, [detailOpen, lenisRef]);
 
   useEffect(() => {
-    if (selectedGallery === null) {
+    if (!isGalleryOpen) {
       galleryTriggerRef.current?.focus?.();
       return undefined;
     }
     const focusFrame = requestAnimationFrame(() => lightboxRef.current?.focus());
     return () => {
       cancelAnimationFrame(focusFrame);
-      galleryTriggerRef.current?.focus?.();
     };
-  }, [selectedGallery]);
+  }, [isGalleryOpen]);
+
+  const navigateGallery = useCallback((direction) => {
+    setSelectedGallery((current) => {
+      if (current === null || galleryImageIndexes.length < 2) return current;
+      const currentPosition = galleryImageIndexes.indexOf(current.index);
+      const nextPosition =
+        (currentPosition + direction + galleryImageIndexes.length) % galleryImageIndexes.length;
+      return { ...current, index: galleryImageIndexes[nextPosition] };
+    });
+  }, [galleryImageIndexes]);
+
+  const handleGalleryPointerDown = (event) => {
+    if (!(event.target instanceof HTMLImageElement)
+      || !event.target.classList.contains("case-lightbox-image")) return;
+    if (event.pointerType === "mouse" && event.button !== 0) return;
+    galleryPointerRef.current = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+    };
+    event.target.setPointerCapture(event.pointerId);
+  };
+
+  const handleGalleryPointerUp = (event) => {
+    const pointer = galleryPointerRef.current;
+    if (!pointer || pointer.pointerId !== event.pointerId) return;
+    galleryPointerRef.current = null;
+    const deltaX = event.clientX - pointer.startX;
+    const deltaY = event.clientY - pointer.startY;
+    if (Math.abs(deltaX) >= 48 && Math.abs(deltaX) > Math.abs(deltaY)) {
+      navigateGallery(deltaX < 0 ? 1 : -1);
+    }
+  };
 
   useEffect(() => {
     if (!detailOpen && selectedGallery === null) return undefined;
     const handleKeyDown = (event) => {
-      if (event.key === "Escape") {
-        if (selectedGallery !== null) {
+      if (selectedGallery !== null) {
+        if (event.key === "Escape") {
           setSelectedGallery(null);
-        } else {
-          closeDetails();
+        } else if (event.key === "ArrowLeft") {
+          event.preventDefault();
+          navigateGallery(-1);
+        } else if (event.key === "ArrowRight") {
+          event.preventDefault();
+          navigateGallery(1);
         }
+      } else if (event.key === "Escape") {
+        closeDetails();
       }
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [detailOpen, selectedGallery, closeDetails]);
+  }, [detailOpen, selectedGallery, closeDetails, navigateGallery]);
 
   useEffect(() => {
     if (selectedGallery === null || detailOpen) return undefined;
@@ -1563,18 +1612,38 @@ function LightArtShowcase({
             className="case-lightbox"
             role="dialog"
             aria-modal="true"
-            aria-label={`${caseStudy.gallery[selectedGallery.index].caption} image`}
+            aria-label={`Image ${selectedGalleryPosition + 1} of ${galleryImageIndexes.length}: ${caseStudy.gallery[selectedGallery.index].caption}`}
             tabIndex={-1}
             ref={lightboxRef}
-            onClick={() => setSelectedGallery(null)}
+            onClick={(event) => {
+              const clickedImage = event.target instanceof Element
+                && event.target.closest(".case-lightbox-image");
+              if (!clickedImage) setSelectedGallery(null);
+            }}
           >
-            <figure className="case-lightbox-content">
-              <SmartImg
-                name={caseStudy.gallery[selectedGallery.index].image}
-                alt={caseStudy.gallery[selectedGallery.index].caption}
-              />
-              <figcaption>{caseStudy.gallery[selectedGallery.index].caption}</figcaption>
-            </figure>
+            <div className="case-lightbox-frame">
+              <figure
+                className="case-lightbox-content"
+                onPointerDown={handleGalleryPointerDown}
+                onPointerUp={handleGalleryPointerUp}
+                onPointerCancel={() => {
+                  galleryPointerRef.current = null;
+                }}
+              >
+                <SmartImg
+                  className="case-lightbox-image"
+                  name={caseStudy.gallery[selectedGallery.index].image}
+                  alt={caseStudy.gallery[selectedGallery.index].caption}
+                  draggable={false}
+                />
+                <figcaption>
+                  <span>{caseStudy.gallery[selectedGallery.index].caption}</span>
+                  <small aria-live="polite">
+                    {String(selectedGalleryPosition + 1).padStart(2, "0")} / {String(galleryImageIndexes.length).padStart(2, "0")}
+                  </small>
+                </figcaption>
+              </figure>
+            </div>
           </div>,
           document.body,
         )}
@@ -2579,19 +2648,13 @@ function Projector3DScene() {
 function LoadingScreen({ onFinish }) {
   const loaderRef = useRef();
   const finishedRef = useRef(false);
-  const [videoProgress, setVideoProgress] = useState(1);
-  const [isFinishing, setIsFinishing] = useState(false);
-  const updateVideoProgress = (event) => {
-    const { currentTime, duration } = event.currentTarget;
-    if (duration > 0) {
-      setVideoProgress(Math.max(1, Math.min(100, Math.round((currentTime / duration) * 100))));
-    }
-  };
+  const progressTimerRef = useRef(null);
+  const [progress, setProgress] = useState(0);
   const finishLoading = useCallback(() => {
     if (finishedRef.current) return;
     finishedRef.current = true;
-    setIsFinishing(true);
-    setVideoProgress(100);
+    window.clearInterval(progressTimerRef.current);
+    setProgress(100);
     gsap.to(loaderRef.current, {
       opacity: 0,
       duration: 0.75,
@@ -2602,46 +2665,96 @@ function LoadingScreen({ onFinish }) {
 
   useEffect(() => {
     const loaderElement = loaderRef.current;
-    const fallbackTimeout = window.setTimeout(finishLoading, 2250);
+    const minimumDisplayTime = 1000;
+    const startedAt = performance.now();
+    let isCancelled = false;
+    let finishTimeout;
+    const loadFailsafe = window.setTimeout(finishLoading, 15000);
+    progressTimerRef.current = window.setInterval(() => {
+      setProgress((current) => Math.min(90, current + Math.random() * 12 + 3));
+    }, 120);
+    const finishWhenReady = async () => {
+      if (document.fonts?.ready) await document.fonts.ready;
+      if (isCancelled) return;
+      const remainingTime = Math.max(0, minimumDisplayTime - (performance.now() - startedAt));
+      finishTimeout = window.setTimeout(finishLoading, remainingTime);
+    };
+    const handlePageLoad = () => {
+      void finishWhenReady();
+    };
+
+    if (document.readyState === "complete") {
+      handlePageLoad();
+    } else {
+      window.addEventListener("load", handlePageLoad, { once: true });
+    }
+
     return () => {
-      window.clearTimeout(fallbackTimeout);
+      isCancelled = true;
+      window.removeEventListener("load", handlePageLoad);
+      window.clearTimeout(finishTimeout);
+      window.clearTimeout(loadFailsafe);
+      window.clearInterval(progressTimerRef.current);
       gsap.killTweensOf(loaderElement);
     };
   }, [finishLoading]);
 
   return (
     <div className="loader-screen" ref={loaderRef} role="status" aria-label="Loading Dreamcatcher Studios">
-      <video
-        className="loader-video"
-        autoPlay
-        loop
-        muted
-        playsInline
-        preload="auto"
-        aria-hidden="true"
-        onError={finishLoading}
-        onTimeUpdate={updateVideoProgress}
-      >
-        <source src={`${import.meta.env.BASE_URL}videos/loading-screen.mp4`} type="video/mp4" />
-      </video>
-      <div className="loader-playback-progress">
-        <span className="loader-playback-progress-label">{videoProgress}%</span>
-        <div
-          className="loader-playback-progress-track"
-          role="progressbar"
-          aria-label="Video playback progress"
-          aria-valuemin={1}
-          aria-valuemax={100}
-          aria-valuenow={videoProgress}
-        >
-          <div
-            className="loader-playback-progress-fill"
-            style={{
-              width: `${videoProgress}%`,
-              transitionDuration: isFinishing ? "0.75s" : "0.16s",
-            }}
-          />
+      <div className="loader-content">
+        <div className="loader-reels" aria-hidden="true">
+          <svg className="loader-reel loader-reel-big" viewBox="0 0 120 120" fill="none" aria-hidden="true">
+            <circle cx="60" cy="60" r="56" stroke="rgba(255,140,0,0.3)" strokeWidth="2" />
+            <circle cx="60" cy="60" r="56" stroke="url(#loaderReelGradientBig)" strokeWidth="3" strokeDasharray="8 12" />
+            <circle cx="60" cy="60" r="12" fill="rgba(255,140,0,0.15)" stroke="#FF8C00" strokeWidth="1.5" />
+            <circle cx="60" cy="26" r="10" fill="rgba(255,140,0,0.08)" stroke="rgba(255,140,0,0.4)" strokeWidth="1.5" />
+            <circle cx="89" cy="43" r="10" fill="rgba(255,140,0,0.08)" stroke="rgba(255,140,0,0.4)" strokeWidth="1.5" />
+            <circle cx="89" cy="77" r="10" fill="rgba(255,140,0,0.08)" stroke="rgba(255,140,0,0.4)" strokeWidth="1.5" />
+            <circle cx="60" cy="94" r="10" fill="rgba(255,140,0,0.08)" stroke="rgba(255,140,0,0.4)" strokeWidth="1.5" />
+            <circle cx="31" cy="77" r="10" fill="rgba(255,140,0,0.08)" stroke="rgba(255,140,0,0.4)" strokeWidth="1.5" />
+            <circle cx="31" cy="43" r="10" fill="rgba(255,140,0,0.08)" stroke="rgba(255,140,0,0.4)" strokeWidth="1.5" />
+            <defs>
+              <linearGradient id="loaderReelGradientBig" x1="0" y1="0" x2="120" y2="120">
+                <stop stopColor="#FF8C00" />
+                <stop offset="1" stopColor="#FFB347" />
+              </linearGradient>
+            </defs>
+          </svg>
+          <svg className="loader-reel loader-reel-small" viewBox="0 0 120 120" fill="none" aria-hidden="true">
+            <circle cx="60" cy="60" r="56" stroke="rgba(255,140,0,0.3)" strokeWidth="2" />
+            <circle cx="60" cy="60" r="56" stroke="url(#loaderReelGradientSmall)" strokeWidth="3" strokeDasharray="8 12" />
+            <circle cx="60" cy="60" r="12" fill="rgba(255,140,0,0.15)" stroke="#FF8C00" strokeWidth="1.5" />
+            <circle cx="60" cy="26" r="10" fill="rgba(255,140,0,0.08)" stroke="rgba(255,140,0,0.4)" strokeWidth="1.5" />
+            <circle cx="89" cy="43" r="10" fill="rgba(255,140,0,0.08)" stroke="rgba(255,140,0,0.4)" strokeWidth="1.5" />
+            <circle cx="89" cy="77" r="10" fill="rgba(255,140,0,0.08)" stroke="rgba(255,140,0,0.4)" strokeWidth="1.5" />
+            <circle cx="60" cy="94" r="10" fill="rgba(255,140,0,0.08)" stroke="rgba(255,140,0,0.4)" strokeWidth="1.5" />
+            <circle cx="31" cy="77" r="10" fill="rgba(255,140,0,0.08)" stroke="rgba(255,140,0,0.4)" strokeWidth="1.5" />
+            <circle cx="31" cy="43" r="10" fill="rgba(255,140,0,0.08)" stroke="rgba(255,140,0,0.4)" strokeWidth="1.5" />
+            <defs>
+              <linearGradient id="loaderReelGradientSmall" x1="0" y1="0" x2="120" y2="120">
+                <stop stopColor="#FF8C00" />
+                <stop offset="1" stopColor="#FFB347" />
+              </linearGradient>
+            </defs>
+          </svg>
+          <div className="loader-film-strip">
+            {Array.from({ length: 6 }, (_, index) => (
+              <span className="film-cell" key={index} />
+            ))}
+          </div>
+          <span className="loader-loading-label">Loading...</span>
         </div>
+        <div
+          className="loader-bar-track"
+          role="progressbar"
+          aria-label="Page loading progress"
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={Math.round(progress)}
+        >
+          <div className="loader-bar-fill" style={{ width: `${progress}%` }} />
+        </div>
+        <span className="loader-percent">{Math.round(progress)}%</span>
       </div>
     </div>
   );

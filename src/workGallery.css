@@ -533,11 +533,50 @@
   #work-gallery-standalone .work-gallery-grid,
   .work-gallery-overlay .work-gallery-grid {
     gap: 8px;
+    grid-auto-rows: 150px;
   }
 
   .work-gallery-overlay {
     padding-right: 14px;
     padding-left: 14px;
+  }
+}
+
+@media (max-width: 600px) {
+  #work-gallery .work-gallery-header h1,
+  #work-gallery-standalone .work-gallery-header h1 {
+    font-size: clamp(2.6rem, 11vw, 3.8rem) !important;
+    line-height: 0.98 !important;
+  }
+
+  #work-gallery .work-gallery-header p,
+  #work-gallery-standalone .work-gallery-header p {
+    font-size: 15px !important;
+    line-height: 1.6 !important;
+  }
+
+  #work-gallery .work-gallery-index,
+  #work-gallery-standalone .work-gallery-index {
+    font-size: 10px !important;
+    letter-spacing: 0.08em !important;
+  }
+
+  #work-gallery .work-gallery-back,
+  #work-gallery-standalone .work-gallery-back {
+    min-height: 44px;
+    font-size: 13px !important;
+  }
+
+  #work-gallery .work-gallery-item-info small,
+  #work-gallery-standalone .work-gallery-item-info small,
+  .work-gallery-overlay .work-gallery-item-info small {
+    font-size: 10px;
+  }
+
+  #work-gallery .work-gallery-item-info strong,
+  #work-gallery-standalone .work-gallery-item-info strong,
+  .work-gallery-overlay .work-gallery-item-info strong {
+    font-size: 15px;
   }
 }
 
