@@ -3815,6 +3815,17 @@ textarea {
   }
 }
 
+@media (max-width: 900px) {
+  #root .immersive-app-shell .about-copy {
+    padding-left: clamp(22px, 5vw, 44px) !important;
+  }
+
+  #root .immersive-app-shell .about-eyebrow,
+  #root .immersive-app-shell .about-heading {
+    margin-left: clamp(-44px, -5vw, -22px) !important;
+  }
+}
+
 @media (max-width: 520px) {
   .immersive-app-shell .about-section {
     padding: 64px 18px !important;
@@ -4018,11 +4029,193 @@ textarea {
   background: var(--ink) !important;
 }
 
+#root .immersive-app-shell .svc-inner,
+#root .immersive-app-shell .about-inner,
+#root .immersive-app-shell .work-gallery-header,
+#root .immersive-app-shell .team-pinned-wrap,
+#root .immersive-app-shell .team-top-header,
+#root .immersive-app-shell .contact-inner {
+  width: min(100%, 1600px) !important;
+  margin-right: auto !important;
+  margin-left: auto !important;
+}
+
+#root .immersive-app-shell .footer-inner,
+#root .immersive-app-shell .footer-bottom-inner {
+  width: min(
+    100%,
+    calc(1600px + clamp(18px, 3.2vw, 48px) + clamp(18px, 3.2vw, 48px))
+  ) !important;
+  max-width: none !important;
+  margin-right: auto !important;
+  margin-left: auto !important;
+  padding-right: clamp(18px, 3.2vw, 48px) !important;
+  padding-left: clamp(18px, 3.2vw, 48px) !important;
+}
+
+#root .immersive-app-shell .footer-brand-col,
+#root .immersive-app-shell .footer-links-group > .footer-col {
+  align-items: flex-start !important;
+  text-align: left !important;
+}
+
+#root .immersive-app-shell .footer-col {
+  text-align: left !important;
+}
+
+#root .immersive-app-shell .footer-logo {
+  margin-right: 0 !important;
+  margin-left: 0 !important;
+  object-position: left center !important;
+}
+
+#root .immersive-app-shell .footer-links-group > .footer-quick-links a {
+  justify-content: flex-start !important;
+  text-align: left !important;
+}
+
+#root .immersive-app-shell .footer-bottom-inner {
+  text-align: left !important;
+}
+
+#root .immersive-app-shell .about-section,
+#root .immersive-app-shell #work-gallery.work-gallery-page,
+#root .immersive-app-shell #team.team-scroll-section,
+#root .immersive-app-shell .contact-section {
+  padding-right: clamp(18px, 3.2vw, 48px) !important;
+  padding-left: clamp(18px, 3.2vw, 48px) !important;
+}
+
+#root .immersive-app-shell .about-copy {
+  clip-path: polygon(0 0, 95% 0, 100% 6%, 100% 100%, 0 100%, 0 6%) !important;
+}
+
+#root .immersive-app-shell .about-eyebrow,
+#root .immersive-app-shell .about-heading {
+  margin-left: clamp(-44px, -3vw, -24px) !important;
+}
+
 #root .immersive-app-shell .svc-heading,
+#root .immersive-app-shell .about-heading,
+#root .immersive-app-shell #work-gallery .work-gallery-header h1,
 #root .immersive-app-shell .case-carousel-heading,
-#root .immersive-app-shell .work-gallery-header h1,
 #root .immersive-app-shell .team-heading,
 #root .immersive-app-shell .contact-heading {
+  max-width: 19ch !important;
+  color: #fff !important;
+  font-family: "Bricolage Grotesque", sans-serif !important;
   font-size: 44px !important;
+  font-style: normal !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.055em !important;
+  line-height: 0.98 !important;
+  text-align: left !important;
+}
+
+#root .immersive-app-shell .svc-heading-highlight,
+#root .immersive-app-shell .about-heading-accent,
+#root .immersive-app-shell #work-gallery .work-gallery-header h1 em,
+#root .immersive-app-shell .team-heading-highlight,
+#root .immersive-app-shell .contact-heading-highlight {
+  color: #ff7a00 !important;
+  font: inherit !important;
+}
+
+#root .immersive-app-shell .case-carousel-heading {
+  left: max(clamp(18px, 3.2vw, 48px), calc(50vw - 800px)) !important;
+  width: min(
+    calc(100vw - clamp(18px, 3.2vw, 48px) - clamp(18px, 3.2vw, 48px)),
+    1600px
+  ) !important;
+  transform: none !important;
+}
+
+#root .immersive-app-shell .case-carousel-heading::after {
+  display: block;
+  width: 48px;
+  height: 2px;
+  margin-top: 12px;
+  background: #ff7a00;
+  content: "";
+}
+
+@media (max-width: 700px) {
+  #root .immersive-app-shell .about-section,
+  #root .immersive-app-shell #work-gallery.work-gallery-page,
+  #root .immersive-app-shell #team.team-scroll-section,
+  #root .immersive-app-shell .contact-section {
+    padding-right: 16px !important;
+    padding-left: 16px !important;
+  }
+
+  #root .immersive-app-shell .about-copy {
+    padding-left: clamp(22px, 5vw, 44px) !important;
+  }
+
+  #root .immersive-app-shell .about-eyebrow,
+  #root .immersive-app-shell .about-heading {
+    margin-left: clamp(-44px, -5vw, -22px) !important;
+  }
+
+  #root .immersive-app-shell .case-carousel-heading {
+    left: 16px !important;
+    width: calc(100vw - 32px) !important;
+  }
+
+  #root .immersive-app-shell .footer-inner,
+  #root .immersive-app-shell .footer-bottom-inner {
+    width: 100% !important;
+    padding-right: 16px !important;
+    padding-left: 16px !important;
+  }
+}
+
+@media (max-width: 520px) {
+  #root .immersive-app-shell .about-copy {
+    padding-left: 20px !important;
+  }
+
+  #root .immersive-app-shell .about-eyebrow,
+  #root .immersive-app-shell .about-heading {
+    margin-left: -20px !important;
+  }
+}
+
+@media (min-width: 981px) {
+  #root .immersive-app-shell .contact-inner {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.95fr) !important;
+    grid-template-rows: auto minmax(0, 1fr);
+    align-items: stretch !important;
+    gap: 26px 36px !important;
+  }
+
+  #root .immersive-app-shell .contact-intro {
+    grid-column: 1;
+    grid-row: 1;
+    grid-template-columns: minmax(0, 1fr) !important;
+    margin-bottom: 0 !important;
+  }
+
+  #root .immersive-app-shell .contact-layout {
+    display: contents !important;
+  }
+
+  #root .immersive-app-shell .contact-form {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  #root .immersive-app-shell .map-section {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    min-height: 100%;
+  }
+
+  #root .immersive-app-shell .map-embed {
+    flex: 1 1 0;
+    aspect-ratio: auto !important;
+    min-height: 190px;
+  }
 }
 

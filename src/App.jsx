@@ -104,6 +104,8 @@ function Navbar({ onOpenWork }) {
           <span /><span /><span />
         </button>
         <div id="primary-navigation" className={`nav-links ${menuOpen ? "nav-open" : ""}`}>
+          <a href="#services" onClick={() => setMenuOpen(false)}>Services</a>
+          <a href="#about" onClick={() => setMenuOpen(false)}>About</a>
           <a
             href="#work-gallery"
             onClick={(event) => {
@@ -114,9 +116,7 @@ function Navbar({ onOpenWork }) {
           >
             Our Work
           </a>
-          <a href="#services" onClick={() => setMenuOpen(false)}>Services</a>
           <a href="#case-studies" onClick={() => setMenuOpen(false)}>Gallery</a>
-          <a href="#about" onClick={() => setMenuOpen(false)}>About</a>
           <a href="#team" onClick={() => setMenuOpen(false)}>Team</a>
           <a href="#contact" onClick={() => setMenuOpen(false)}>Contact</a>
         </div>
@@ -1976,7 +1976,9 @@ function Team() {
           <div className="team-top-header">
             <div>
               <span className="section-label team-label">The Visionaries</span>
-              <h2 className="section-heading team-heading">OUR TEAM</h2>
+              <h2 className="section-heading team-heading">
+                OUR <span className="team-heading-highlight">TEAM</span>
+              </h2>
             </div>
 
             <div className="team-header-controls">
@@ -2014,7 +2016,7 @@ function Team() {
                 <div>
                   <span className="section-label team-label">The Visionaries</span>
                   <h2 className="section-heading team-heading" id="team-all-heading">
-                    OUR TEAM
+                    OUR <span className="team-heading-highlight">TEAM</span>
                   </h2>
                 </div>
                 <button type="button" className="team-view-more" onClick={closeAllTeam}>
@@ -2122,9 +2124,6 @@ function Contact() {
           <h2 className="contact-heading">
             Let&apos;s Create <span className="contact-heading-highlight">Something Unreal</span>
           </h2>
-          <p className="contact-intro-copy">
-            Direct project enquiries, technical feasibility consultations, and studio visits in Noida
-          </p>
         </div>
         <div className="contact-layout">
           <form className="contact-form" ref={formRef} onSubmit={handleSubmit}>
@@ -2306,6 +2305,8 @@ function Footer({ onOpenWork }) {
           <div className="footer-col footer-quick-links">
             <h4>Quick Links</h4>
             <a href="#hero">Home</a>
+            <a href="#services">Services</a>
+            <a href="#about">About</a>
             <a
               href="#work-gallery"
               onClick={(event) => {
@@ -2315,9 +2316,7 @@ function Footer({ onOpenWork }) {
             >
               Our Work
             </a>
-            <a href="#services">Services</a>
             <a href="#case-studies">Gallery</a>
-            <a href="#about">About</a>
             <a href="#team">Team</a>
             <a href="#contact">Contact</a>
           </div>
@@ -2978,13 +2977,13 @@ export default function App() {
             <>
               <Navbar onOpenWork={handleOpenWork} />
               <Hero/>
-              <WorkGallery id="work-gallery" inline />
               <Services/>
+              <About/>
+              <WorkGallery id="work-gallery" inline />
               <LightArtShowcase
                 lenisRef={lenisRef}
                 initialCaseStudyId={activeCaseStudyId}
               />
-              <About/>
               <Team/>
               <Contact/>
               <Footer onOpenWork={handleOpenWork} />
